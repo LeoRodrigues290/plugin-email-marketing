@@ -18,14 +18,8 @@ class Mailer {
 
 		// Hook temporário para anexar imagens CID
 		$embed_callback = function( $phpmailer ) {
-			$logo_path   = WPLM_PATH . 'assets/logo.png';
-			$banner_path = WPLM_PATH . 'assets/banner.png';
-
-			if ( file_exists( $logo_path ) ) {
-				$phpmailer->AddEmbeddedImage( $logo_path, 'wplm_logo', 'logo.png' );
-			}
-			if ( file_exists( $banner_path ) ) {
-				$phpmailer->AddEmbeddedImage( $banner_path, 'wplm_banner', 'banner.png' );
+			foreach ( self::get_images() as $cid => $path ) {
+				$phpmailer->addEmbeddedImage( $path, $cid, basename( $path ) );
 			}
 		};
 
@@ -34,6 +28,21 @@ class Mailer {
 		remove_action( 'phpmailer_init', $embed_callback );
 
 		return $result;
+	}
+
+	/**
+	 * Images for the e-mail header. The logo is the site logo set in the theme.
+	 * Use the filters to choose other files.
+	 *
+	 * @return array<string, string> Content ID => file path.
+	 */
+	private static function get_images(): array {
+		$images = array(
+			'wplm_logo'   => apply_filters( 'wplm_logo_path', (string) get_attached_file( (int) get_theme_mod( 'custom_logo' ) ) ),
+			'wplm_banner' => apply_filters( 'wplm_banner_path', '' ),
+		);
+
+		return array_filter( $images, fn( $path ) => is_string( $path ) && is_file( $path ) );
 	}
 
 	/**
@@ -52,6 +61,9 @@ class Mailer {
 			'post_status'    => 'publish',
 			'posts_per_page' => 20,
 		) );
+
+		$site_name = get_bloginfo( 'name' );
+		$images    = self::get_images();
 
 		ob_start();
 		?>
@@ -112,23 +124,27 @@ class Mailer {
 								<td align="center" class="content-cell" style="padding: 20px 30px;">
 									<!-- Header -->
 									<table border="0" cellpadding="0" cellspacing="0" width="100%">
+										<?php if ( isset( $images['wplm_logo'] ) ) : ?>
 										<tr>
 											<td align="center" style="padding-bottom: 25px; text-align: center;">
 												<!-- Tabela auxiliar para manter a logo centralizada mesmo se o CSS (margin: 0 auto) for removido (Ex: Caixa de Spam) -->
 												<table align="center" border="0" cellpadding="0" cellspacing="0" width="200" style="margin: 0 auto;">
 													<tr>
 														<td align="center">
-															<img src="cid:wplm_logo" alt="Logo" width="200" style="display: block; width: 200px; max-width: 200px; height: auto; margin: 0 auto; border: 0; outline: none; text-decoration: none;">
+															<img src="cid:wplm_logo" alt="<?php echo esc_attr( $site_name ); ?>" width="200" style="display: block; width: 200px; max-width: 200px; height: auto; margin: 0 auto; border: 0; outline: none; text-decoration: none;">
 														</td>
 													</tr>
 												</table>
 											</td>
 										</tr>
+										<?php endif; ?>
+										<?php if ( isset( $images['wplm_banner'] ) ) : ?>
 										<tr>
 											<td align="center" style="padding-bottom: 40px; text-align: center;">
-												<img src="cid:wplm_banner" alt="Banner" width="500" class="responsive-image" style="display: block; margin: 0 auto; border: 0; outline: none; text-decoration: none; width: 100%; max-width: 500px; height: auto;">
+												<img src="cid:wplm_banner" alt="" width="500" class="responsive-image" style="display: block; margin: 0 auto; border: 0; outline: none; text-decoration: none; width: 100%; max-width: 500px; height: auto;">
 											</td>
 										</tr>
+										<?php endif; ?>
 										<tr>
 											<td align="center" style="padding-bottom: 20px; text-align: center;">
 												<h2 style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-weight: bold; color: #444444; font-size: 14px; text-transform: none;">Últimas notícias:</h2>
@@ -158,7 +174,7 @@ class Mailer {
 							<tr>
 								<td align="center" style="padding: 20px 20px 40px 20px; text-align: center;">
 									<p style="margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #999999; text-align: center;">
-										Emmendorfer e Tavares - Advogados Associados © <?php echo date( 'Y' ); ?>
+										<?php echo esc_html( $site_name ); ?> © <?php echo esc_html( wp_date( 'Y' ) ); ?>
 									</p>
 								</td>
 							</tr>

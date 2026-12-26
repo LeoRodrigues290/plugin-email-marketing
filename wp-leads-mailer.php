@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP Leads Mailer
  * Description: Sistema avançado de envio de e-mails para leads com segurança Sodium, processamento em lote e log de auditoria.
- * Version: 3.0.1
+ * Version: 3.1.0
  * Author: InkyDigital
  * Text Domain: wp-leads-mailer
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define constantes do plugin
-define( 'WPLM_VERSION', '3.0.0' );
+define( 'WPLM_VERSION', '3.1.0' );
 define( 'WPLM_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WPLM_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPLM_BASENAME', plugin_basename( __FILE__ ) );
