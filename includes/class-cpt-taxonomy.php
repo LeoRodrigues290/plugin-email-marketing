@@ -44,7 +44,7 @@ class CPT_Taxonomy {
 			'show_admin_column' => true,
 			'query_var'         => true,
 			'rewrite'           => array( 'slug' => 'grupo-cliente' ),
-			'show_in_rest'      => true,
+			'show_in_rest'      => false, // The core REST API would list clients without login.
 		) );
 	}
 
@@ -75,7 +75,7 @@ class CPT_Taxonomy {
 			'has_archive'         => false,
 			'hierarchical'        => false,
 			'supports'            => array( 'title' ),
-			'show_in_rest'        => true,
+			'show_in_rest'        => false, // The core REST API would list clients without login.
 		) );
 	}
 

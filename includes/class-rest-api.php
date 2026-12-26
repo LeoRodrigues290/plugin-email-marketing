@@ -72,12 +72,10 @@ class REST_API {
 			
 			$orderby_callback = function( $orderby, $query ) use ( $search ) {
 				global $wpdb;
-				$search_esc = $wpdb->esc_like( $search );
-				$new_orderby = "CASE 
-					WHEN {$wpdb->prefix}posts.post_title LIKE '{$search_esc}%' THEN 1 
-					ELSE 2 
-				END ASC, {$wpdb->prefix}posts.post_date DESC";
-				return $new_orderby;
+				return $wpdb->prepare(
+					"CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 1 ELSE 2 END ASC, {$wpdb->posts}.post_date DESC",
+					$wpdb->esc_like( $search ) . '%'
+				);
 			};
 			add_filter( 'posts_orderby', $orderby_callback, 10, 2 );
 			$query = new \WP_Query( $query_args );
@@ -125,7 +123,7 @@ class REST_API {
 	 * Busca posts (notícias).
 	 */
 	public static function search_posts( \WP_REST_Request $request ) {
-		$search = $request->get_param( 'q' );
+		$search = sanitize_text_field( $request->get_param( 'q' ) );
 		$page   = max( 1, (int) $request->get_param( 'page' ) );
 
 		$query_args = array(
@@ -147,12 +145,10 @@ class REST_API {
 			// Filtro temporário para priorizar "começa com"
 			$orderby_callback = function( $orderby, $query ) use ( $search ) {
 				global $wpdb;
-				$search_esc = $wpdb->esc_like( $search );
-				$new_orderby = "CASE 
-					WHEN {$wpdb->prefix}posts.post_title LIKE '{$search_esc}%' THEN 1 
-					ELSE 2 
-				END ASC, {$wpdb->prefix}posts.post_date DESC";
-				return $new_orderby;
+				return $wpdb->prepare(
+					"CASE WHEN {$wpdb->posts}.post_title LIKE %s THEN 1 ELSE 2 END ASC, {$wpdb->posts}.post_date DESC",
+					$wpdb->esc_like( $search ) . '%'
+				);
 			};
 			add_filter( 'posts_orderby', $orderby_callback, 10, 2 );
 			$query = new \WP_Query( $query_args );
