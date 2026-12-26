@@ -38,7 +38,7 @@ class Importer {
 			wp_mkdir_p( $wplm_dir );
 		}
 
-		$filename = 'import-' . get_current_user_id() . '-' . time() . '.csv';
+		$filename = 'import-' . wp_generate_password( 32, false ) . '.csv';
 		$file_path = $wplm_dir . '/' . $filename;
 
 		if ( move_uploaded_file( $_FILES['csv_file']['tmp_name'], $file_path ) ) {
