@@ -1,92 +1,73 @@
-# 📧 WP Leads Mailer (v3.0)
+# WP Leads Mailer
 
-[![Author: InkyDigital](https://img.shields.io/badge/Author-InkyDigital-blue.svg)](https://inkydigital.com.br)
-[![WordPress: 6.0+](https://img.shields.io/badge/WordPress-6.0%2B-blue.svg)](#)
-[![PHP: 7.4+](https://img.shields.io/badge/PHP-7.4%2B-green.svg)](#)
+[Português](README.pt-BR.md)
 
-O **WP Leads Mailer** é a solução definitiva e segura para e-mail marketing dentro do seu WordPress. Desenvolvido pela **InkyDigital**, ele combina alta performance de entrega com os mais rigorosos padrões de segurança cibernética.
+A WordPress plugin that sends news posts by e-mail to groups of clients.
 
----
+## The problem
 
-## 🎨 Design & Funcionalidades
+A company publishes news on its site, but its clients do not visit the site every week. Sending the same e-mail by hand to a long list takes time, and nobody knows which messages failed.
 
-- **💎 Interface Premium**: Dashboards modernos com barras de progresso em tempo real e busca instantânea via Select2.
-- **🚀 Entrega Turbinada**: Sistema de envio em lotes via WP-Cron, evitando sobrecarga do seu servidor SMTP.
-- **📂 Gestão de Clientes**: Menu dedicado para organizar leads em grupos e importar dados em segundos.
-- **🔐 Blindagem de Dados**: Criptografia baseada em Sodium para proteger suas senhas SMTP.
+This plugin sends the selected posts in small batches and shows the progress of each campaign.
 
----
-
-## 🏗️ Arquitetura de Alto Nível
+## How it works
 
 ```mermaid
-graph TD
-    subgraph "Painel Administrativo"
-        A[Admin InkyDigital] -->|Configura| B(SMTP Encrypted)
-        A -->|Importa| C(Clientes CSV)
-        A -->|Dispara| D(Nova Campanha)
-    end
-
-    subgraph "Motor de Processamento"
-        D -->|Fila| E[(Task Queue)]
-        F[WP-Cron Service] -->|Executa Lote 30s| G(Mailer Service)
-        G -->|Consome| E
-    end
-
-    subgraph "Segurança & Audit"
-        G -->|Log Imutável| H[(Audit Trail)]
-        I[Auth Layer] -->|Verify Nonce| A
-    end
-
-    G -->|Enviado| J[Destinatários]
+flowchart LR
+    A[Import clients from CSV] --> B[Choose a group and the posts]
+    B --> C[(Send queue)]
+    C --> D[WP-Cron: 15 e-mails per batch]
+    D --> E[SMTP server]
+    D --> F[Progress and failures]
 ```
 
----
+- **Clients:** add them by hand or import a CSV file. A client with the same e-mail is updated, not duplicated.
+- **Campaigns:** choose a group or some clients, then choose the posts.
+- **Sending:** each batch has 15 e-mails, with 60 seconds between batches. A failed e-mail gets one more try.
+- **Limits:** up to 2 active campaigns at the same time.
+- **Audit log:** saves who created a campaign or changed the SMTP settings, and when.
 
-## 📖 Guia de Uso Passo a Passo
+## Requirements
 
-### 1️⃣ Configuração SMTP
-Navegue até **Leads > Configurações**. 
-Insira suas credenciais (Host, Porta, Usuário e Senha). 
-> [!TIP]
-> Use o botão **"Testar Conexão"** para garantir que tudo está ok antes de disparar para sua lista.
+- WordPress 6.0+ and PHP 7.4+
+- Sodium or OpenSSL
+- An SMTP account
+- A post type called `noticia` with published posts
 
-### 2️⃣ Gestão & Importação de Clientes
-Acesse o menu **Clientes**. Você pode adicionar manualmente ou utilizar o **Importador de CSV** nas configurações.
-- O importador processa em lotes, ideal para listas de milhares de contatos.
-- Identifica duplicatas automaticamente pelo e-mail.
+## Installation
 
-### 3️⃣ Criando sua Primeira Campanha
-Vá em **Leads > Novo Envio**.
-1. **Escolha os Destinatários**: Selecionando grupos específicos ou clientes individuais.
-2. **Selecione o Conteúdo**: Filtre as notícias/posts do seu site que deseja enviar.
-3. **Dispare**: O sistema cuidará do resto em segundo plano.
+The plugin interface is in Portuguese.
 
-### 4️⃣ Acompanhamento
-Na aba **Campanhas**, você verá uma barra de progresso em tempo real. O plugin enviará os e-mails gradualmente para manter o "saúde" do seu IP de envio.
+1. Copy this folder to `wp-content/plugins` and activate the plugin.
+2. Set the site logo in the WordPress theme. The e-mails use it, and the footer shows the site name.
+3. Open **Leads > Configurações**, enter the SMTP data and test the connection.
+4. Add or import the clients in **Clientes**.
+5. Create the campaign in **Leads > Novo Envio**.
 
----
+To use another logo or add a banner, return the file path in a filter:
 
-## 🔒 Segurança em Primeiro Lugar
+```php
+add_filter( 'wplm_logo_path', fn() => WP_CONTENT_DIR . '/uploads/email-logo.png' );
+add_filter( 'wplm_banner_path', fn() => WP_CONTENT_DIR . '/uploads/email-banner.png' );
+```
 
-| Recurso | Descrição |
-| :--- | :--- |
-| **Nonce Único** | Proteção contra ataques CSRF em cada ação. |
-| **Audit Log** | Registro imutável de quem enviou o quê e quando. |
-| **Sodium Crypto** | Padrão militar para armazenamento de senhas. |
-| **Capability** | Apenas usuários com `wplm_manage` acessam o plugin. |
+## CSV format
 
----
+The columns must be in this order: `id, nome, empresa, email, whatsapp, grupo, endereco, telefone, ramal`. Only `nome` is required, but a client without an e-mail does not receive campaigns.
 
-## 🛠️ Requisitos Técnicos
+## Security
 
-- **PHP**: 7.4 ou 8.x (Totalmente compatível com PHP 8.4)
-- **Extensões**: Libsodium ou OpenSSL habilitado.
+- The SMTP password is encrypted with Sodium, or with OpenSSL if Sodium is not available. The key comes from the WordPress salts.
+- Only users with the `wplm_manage` capability can create campaigns.
+- The public WordPress REST API does not list clients or groups.
 
----
-<div align="center">
-    <p><i>Desenvolvido com excelência por</i></p>
-    <img src="https://nplace.it/clientes/tavares_site/wp-content/uploads/2025/10/Grupo-de-mascara-2-e1760199450381.png" width="300" alt="InkyDigital Header">
-    <br>
-    <strong>InkyDigital - Soluções Inteligentes</strong>
-</div>
+## Limitations
+
+- E-mails do not have an unsubscribe link. Send only to people who agreed to receive them.
+- WP-Cron runs when the site has visits. On a site with few visits, use a real cron job.
+- If the WordPress salts change, enter the SMTP password again.
+- There are no automated tests.
+
+## Author
+
+Built by [Inky Digital](https://inkydigital.com.br).
